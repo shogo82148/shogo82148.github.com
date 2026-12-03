@@ -2,7 +2,7 @@
 layout: post
 title: "Go言語のmath.J1のバグを修正した"
 slug: fix-math-j1-of-go
-date: 2026-11-18 21:25:00 +0900
+date: 2026-12-03 19:37:00 +0900
 comments: true
 categories: [go, golang]
 ---
