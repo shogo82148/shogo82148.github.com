@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="ja" lang="ja">
+<head>
+  <meta http-equiv="content-type" content="text/html; charset=utf-8">
+
+  
+  <meta name="viewport" content="width=device-width,minimum-scale=1,maximum-scale=1">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Noto+Sans+Mono&display=swap" rel="stylesheet"> 
+
+  
+  <title>Go言語のmath.J1のバグを修正した</title>
+
+  
+  
+  <link rel="stylesheet" href="/css/hugo-octopress.css">
+
+  
+  
+    <link rel="stylesheet" href="https://shogo82148.github.io/css/syntax.css">
+  
+
+  
+  <link href="https://shogo82148.github.io/favicon.png" rel="icon">
+
+  
+  
+
+  <meta name="description" content="" />
+  <meta name="keywords" content="">
+  <meta name="author" content="ICHINOSE Shogo">
+
+  
+  <meta name="generator" content="Hugo 0.170.1">
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-40R0PCLKVF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-40R0PCLKVF');
+</script>
+
+
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']]
+  },
+  svg: {
+    fontCache: 'global'
+  }
+};
+</script>
+
+<script type="text/javascript" id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+</script>
+
+  
+  
+</head>
+<body>
+
+
+<header role="banner">
+<hgroup>
+  
+  <h1><a href="https://shogo82148.github.io/">Shogo&#39;s Blog</a></h1>
+  <h2></h2>
+</hgroup>
+</header>
+
+
+<nav role="navigation">
+<fieldset class="mobile-nav">
+  
+  <select onchange="location = this.value;">
+    <option value="">Navigate…</option>
+      
+  </select>
+</fieldset>
+
+
+<ul class="main-navigation">
+  
+  
+</ul>
+
+<ul class="subscription">
+  
+</ul>
+
+
+  <form action="https://www.google.com/search" method="get" target="_blank">
+    <fieldset role="search">
+      <input class="search" type="text" name="q" results="0" placeholder="Search"/>
+      <input type="hidden" name="q" value="site:https://shogo82148.github.io/" />
+    </fieldset>
+  </form>
+
+</nav>
+
+
+<div id="main">
+  <div id="content">
+    <div>
+      <article class="hentry" role="article">
+
+        
+        
+
+<header>
+  <p class="meta">Dec 3, 2026
+     - 2 minute read 
+    
+
+    
+    
+      - <a class="label" href="https://shogo82148.github.io/categories/go/">go </a><a class="label" href="https://shogo82148.github.io/categories/golang/">golang </a>
+    
+  </p>
+  <h1 class="entry-title">
+     Go言語のmath.J1のバグを修正した 
+  </h1>
+</header>
+
+
+        <div class="entry-content">
+          
+          
+          
+          
+          <p>Goにコントリビュートしたぞ！</p>
+<ul>
+<li><a href="https://go-review.googlesource.com/c/go/+/847626">847626: math: fix sign of J1 for small negative arguments</a></li>
+</ul>
+<h2 id="背景">背景</h2>
+<p>Goで浮動小数点数演算を行うライブラリーを書いています。</p>
+<ul>
+<li><a href="https://shogo82148.github.io/blog/2026/10/09/golang-multi-precision-floats/">Go言語で半精度浮動小数点数や四倍精度浮動小数点数などを扱うモジュールを書いた</a></li>
+</ul>
+<p>このライブラリーに<a href="https://pkg.go.dev/math">math package</a>相当の機能を実装していたのですが、<code>math.J1</code>（第一種ベッセル関数）の結果が合わない。
+（Claude Code先生の）調査の結果、どうやらGoの標準パッケージの実装が間違っていることがわかったのです。</p>
+<h2 id="バグの内容">バグの内容</h2>
+<p><code>J1</code> は奇関数なので <code>J1(-x) = -J1(x)</code> を満たすべきです。
+ところが実際に試してみるとそうはなりません。</p>
+<ul>
+<li><a href="https://github.com/golang/go/issues/82101">math: J1 returns the wrong sign for small negative arguments #82101</a></li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-go" data-lang="go"><span class="line"><span class="cl"><span class="kn">package</span><span class="w"> </span><span class="nx">main</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kn">import</span><span class="w"> </span><span class="p">(</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="s">&#34;fmt&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="s">&#34;math&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">)</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="kd">func</span><span class="w"> </span><span class="nf">main</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="c1">// J1 は奇関数なので J1(-x) = -J1(x) であるべき。</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="k">for</span><span class="w"> </span><span class="nx">_</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="w"> </span><span class="o">:=</span><span class="w"> </span><span class="k">range</span><span class="w"> </span><span class="p">[]</span><span class="kt">float64</span><span class="p">{</span><span class="mf">1e-30</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-9</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-4</span><span class="p">}</span><span class="w"> </span><span class="p">{</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">		</span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;J1(%g) = %g, J1(%g) = %g\n&#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nf">J1</span><span class="p">(</span><span class="nx">x</span><span class="p">),</span><span class="w"> </span><span class="o">-</span><span class="nx">x</span><span class="p">,</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nf">J1</span><span class="p">(</span><span class="o">-</span><span class="nx">x</span><span class="p">))</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="p">}</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="c1">// Jn(1, x) と Jn(-1, x) も同じコードを使っている。</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;Jn(1, -1e-30) = %g\n&#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nf">Jn</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="o">-</span><span class="mf">1e-30</span><span class="p">))</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">	</span><span class="nx">fmt</span><span class="p">.</span><span class="nf">Printf</span><span class="p">(</span><span class="s">&#34;Jn(-1, 1e-30) = %g\n&#34;</span><span class="p">,</span><span class="w"> </span><span class="nx">math</span><span class="p">.</span><span class="nf">Jn</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mf">1e-30</span><span class="p">))</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span><span class="w">
+</span></span></span></code></pre></div><p>Go 1.27.2 での実行結果：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plain" data-lang="plain"><span class="line"><span class="cl">J1(1e-30) = 5e-31, J1(-1e-30) = 5e-31
+</span></span><span class="line"><span class="cl">J1(1e-09) = 5e-10, J1(-1e-09) = 5e-10
+</span></span><span class="line"><span class="cl">J1(0.0001) = 4.99999999375e-05, J1(-0.0001) = -4.99999999375e-05
+</span></span><span class="line"><span class="cl">Jn(1, -1e-30) = 5e-31
+</span></span><span class="line"><span class="cl">Jn(-1, 1e-30) = 5e-31
+</span></span></code></pre></div><p>小さい <code>x</code> に対して <code>J1(-x) = J1(x)</code> になってしまいます。</p>
+<h2 id="修正内容">修正内容</h2>
+<p>修正はテストを除けは3行だけです。</p>
+<ul>
+<li><a href="https://github.com/golang/go/commit/4d188ce6a41467bf4c4de0b830aa837dc33cbb68">Commit 4d188ce</a></li>
+</ul>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-diff" data-lang="diff"><span class="line"><span class="cl"><span class="gh">diff --git a/src/math/all_test.go b/src/math/all_test.go
+</span></span></span><span class="line"><span class="cl"><span class="gh">index 143f00e10ed2a9..7b4b5a8d13e797 100644
+</span></span></span><span class="line"><span class="cl"><span class="gd">--- a/src/math/all_test.go
+</span></span></span><span class="line"><span class="cl"><span class="gi">+++ b/src/math/all_test.go
+</span></span></span><span class="line"><span class="cl"><span class="gu">@@ -2825,6 +2825,19 @@ func TestJ1(t *testing.T) {
+</span></span></span><span class="line"><span class="cl"> 			t.Errorf(&#34;J1(%g) = %g, want %g&#34;, vfj0SC[i], f, j1SC[i])
+</span></span><span class="line"><span class="cl"> 		}
+</span></span><span class="line"><span class="cl"> 	}
+</span></span><span class="line"><span class="cl"><span class="gi">+
+</span></span></span><span class="line"><span class="cl"><span class="gi">+	// https://go.dev/issue/82101
+</span></span></span><span class="line"><span class="cl"><span class="gi">+	for _, x := range []float64{SmallestNonzeroFloat64, 1e-30, 1e-9, 1.0 / (1 &lt;&lt; 27), 1e-4, 1, 2.5, 1e10} {
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		if f, g := J1(-x), -J1(x); !alike(f, g) {
+</span></span></span><span class="line"><span class="cl"><span class="gi">+			t.Errorf(&#34;J1(%g) = %g, want %g&#34;, -x, f, g)
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		}
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		if f, g := Jn(1, -x), -J1(x); !alike(f, g) {
+</span></span></span><span class="line"><span class="cl"><span class="gi">+			t.Errorf(&#34;Jn(1, %g) = %g, want %g&#34;, -x, f, g)
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		}
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		if f, g := Jn(-1, x), -J1(x); !alike(f, g) {
+</span></span></span><span class="line"><span class="cl"><span class="gi">+			t.Errorf(&#34;Jn(-1, %g) = %g, want %g&#34;, x, f, g)
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		}
+</span></span></span><span class="line"><span class="cl"><span class="gi">+	}
+</span></span></span><span class="line"><span class="cl"> }
+</span></span><span class="line"><span class="cl"> 
+</span></span><span class="line"><span class="cl"> func TestJn(t *testing.T) {
+</span></span><span class="line"><span class="cl"><span class="gh">diff --git a/src/math/j1.go b/src/math/j1.go
+</span></span></span><span class="line"><span class="cl"><span class="gh">index cc19e75b95002a..7a30b4d9731232 100644
+</span></span></span><span class="line"><span class="cl"><span class="gd">--- a/src/math/j1.go
+</span></span></span><span class="line"><span class="cl"><span class="gi">+++ b/src/math/j1.go
+</span></span></span><span class="line"><span class="cl"><span class="gu">@@ -132,6 +132,9 @@ func J1(x float64) float64 {
+</span></span></span><span class="line"><span class="cl"> 		return z
+</span></span><span class="line"><span class="cl"> 	}
+</span></span><span class="line"><span class="cl"> 	if x &lt; TwoM27 { // |x|&lt;2**-27
+</span></span><span class="line"><span class="cl"><span class="gi">+		if sign {
+</span></span></span><span class="line"><span class="cl"><span class="gi">+			return -0.5 * x
+</span></span></span><span class="line"><span class="cl"><span class="gi">+		}
+</span></span></span><span class="line"><span class="cl"> 		return 0.5 * x // inexact if x!=0 necessary
+</span></span><span class="line"><span class="cl"> 	}
+</span></span><span class="line"><span class="cl"> 	z := x * x
+</span></span></code></pre></div><p><code>J1</code> 関数は <code>x</code> が負の場合、正の数に正規化してから処理を行い、最後に符号を元に戻す、という処理の流れになっています。
+<code>|x|&lt;2**-27</code> の場合だけ「最後に符号を元に戻す」処理が抜けていたので、間違った結果が返っていたのでした。</p>
+<p>2026-12-03現在の <code>master</code> ブランチで先ほどの再現プログラムを実行すると、直っていることが確認できます。</p>
+<p><a href="https://github.com/golang/go/tree/74f57fa2fc09dd419c7ec6e907f212c09de5edbf">go1.28-devel_74f57fa2f</a> での実行結果：</p>
+<div class="highlight"><pre tabindex="0" class="chroma"><code class="language-plain" data-lang="plain"><span class="line"><span class="cl">J1(1e-30) = 5e-31, J1(-1e-30) = -5e-31
+</span></span><span class="line"><span class="cl">J1(1e-09) = 5e-10, J1(-1e-09) = -5e-10
+</span></span><span class="line"><span class="cl">J1(0.0001) = 4.99999999375e-05, J1(-0.0001) = -4.99999999375e-05
+</span></span><span class="line"><span class="cl">Jn(1, -1e-30) = -5e-31
+</span></span><span class="line"><span class="cl">Jn(-1, 1e-30) = -5e-31
+</span></span></code></pre></div><h2 id="まとめ">まとめ</h2>
+<p>Go言語の標準パッケージの <code>math.J1</code>（第一種ベッセル関数）にあったバグを修正しました。
+何事もなければ、来年2月のGo 1.28に取り込まれるはずです。</p>
+<p><code>math.J1</code> はGo 1からあるとても古い関数です。そんな関数にもまだバグが潜んでいるとは・・・。</p>
+<h2 id="参考">参考</h2>
+<ul>
+<li><a href="https://shogo82148.github.io/blog/2026/10/09/golang-multi-precision-floats/">Go言語で半精度浮動小数点数や四倍精度浮動小数点数などを扱うモジュールを書いた</a></li>
+<li><a href="https://github.com/golang/go/issues/82101">math: J1 returns the wrong sign for small negative arguments #82101</a></li>
+<li><a href="https://go-review.googlesource.com/c/go/+/847626">847626: math: fix sign of J1 for small negative arguments</a></li>
+<li><a href="https://github.com/golang/go/commit/4d188ce6a41467bf4c4de0b830aa837dc33cbb68">Commit 4d188ce</a></li>
+</ul>
+
+        </div>
+        
+
+<footer>
+  <p class="meta">
+    <span class="byline author vcard">Posted by <span class="fn">ICHINOSE Shogo</span></span>
+    
+    <time>Dec 3, 2026</time>
+    
+    </span>
+  </p>
+
+  
+
+  <p class="meta">
+    
+        <a class="basic-alignment left" href="https://shogo82148.github.io/blog/2026/11/18/actions-setup-aws-emulator/" title="AWS EmulatorのセットアップをするGitHub Actionを書いた">AWS EmulatorのセットアップをするGitHub Actionを書いた</a>
+    
+
+    
+  </p>
+  
+</footer>
+
+      </article>
+    </div>
+    
+
+<aside class="sidebar thirds">
+  <section class="first odd">
+
+    
+
+    <p>
+      
+    </p>
+  </section>
+
+
+
+  
+  <ul class="sidebar-nav">
+    <li class="sidebar-nav-item">
+      <a target="_blank" href="https://github.com/shogo82148/" title="https://github.com/shogo82148/"><i class="fa fa-github fa-3x"></i></a>
+      
+      
+      <a target="_blank" href="https://twitter.com/shogo82148/" title="https://twitter.com/shogo82148/"><i class="fa fa-twitter fa-3x"></i></a>
+      
+         
+      
+      
+      
+      
+      
+      
+      
+      
+
+    
+    
+    </li>
+  </ul>
+
+  
+
+  
+
+  
+  
+  
+    
+      <section class="even">
+        <h1>Recent Posts</h1>
+        <ul id="recent_posts">
+          
+          
+            
+              <li class="post">
+                <a href="/blog/2026/12/03/fix-math-j1-of-go/">Go言語のmath.J1のバグを修正した</a>
+              </li>
+            
+          
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/11/18/actions-setup-aws-emulator/">AWS EmulatorのセットアップをするGitHub Actionを書いた</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/10/09/golang-multi-precision-floats/">Go言語で半精度浮動小数点数や四倍精度浮動小数点数などを扱うモジュールを書いた</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/09/21/resolved-denoland-dnt-cannot-find-error-options/">【解決】denoland/dntがerror TS2304: Cannot find name &#39;ErrorOptions&#39;で失敗する</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/09/17/qrcode-generator-api-released/">QRコード画像生成APIをリニューアル公開した</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/09/11/dependalint-dependabot-configure-linter/">Dependabotの設定リンター dependalint を作った</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/09/09/immutable-subject-claims-for-github-actions-oidc-tokens/">新規レポジトリーで GitHub Actions のOIDCフェデレーションが動かなくなった件</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/08/24/new-golang-websocket-library/">GoのWebSocketライブラリーを書いた</a>
+              </li>
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/08/23/receiving-a-vulnerability-report-via-github/">GitHub経由で脆弱性報告を受けた</a>
+              </li>
+            
+          
+        </ul>
+      </section>
+    
+  
+</aside>
+
+  </div>
+</div>
+
+<footer role="contentinfo">
+  <p>Copyright &copy; 2026 ICHINOSE Shogo - <a
+      href="https://shogo82148.github.io/license/">License</a> -
+    <span class="credit">Powered by <a target="_blank" href="https://gohugo.io">Hugo</a> and <a target="_blank"
+        href="https://github.com/parsiya/hugo-octopress/">Hugo-Octopress</a> theme.
+  </p>
+</footer>
+
+
+
+
+
+
+
+
+
+</body>
+
+</html>
+
