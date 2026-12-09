@@ -2,7 +2,7 @@
 layout: post
 title: "Anybatross YAPC::Tokyo 2026 予選に参加した（Hole1編）"
 slug: anybatross-yapc-tokyo-2026-hole1
-date: 2026-12-02 21:11:00 +0900
+date: 2026-12-08 21:11:00 +0900
 comments: true
 categories: [yapc, perl]
 ---
