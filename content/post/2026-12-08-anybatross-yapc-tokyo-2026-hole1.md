@@ -7,6 +7,9 @@ comments: true
 categories: [yapc, perl]
 ---
 
+この記事は、[Perl Advent Calendar 2026](https://qiita.com/advent-calendar/2026/perl) 8日目（穴埋め）の記事です。
+7日目は[@karupanerura](https://qiita.com/karupanerura)で「[perldoc.jp を Cloud Run で動かす](https://techblog.karupas.org/entry/2026/12/07/220744)」でした。
+
 ## 背景
 
 今年も Anybatross が開催されると聞いてチャレンジしてみました。
@@ -129,6 +132,10 @@ Hole2以降もあるのですが、長くなってしまったので続きはま
 
 ここ最近のAIの進歩が早すぎて、もはやニンゲンの出番はなくなってしまいました・・・。
 Claude Code先生が書いたコードを解読して、勉強させていただく毎日です。
+
+---
+
+明日9日はTBDで、「TBD」です。お楽しみに！
 
 ## 参考文献
 
