@@ -7,6 +7,11 @@ comments: true
 categories: [yapc, perl]
 ---
 
+この記事は、[Perl Advent Calendar 2026](https://qiita.com/advent-calendar/2026/perl) 9日目（穴埋め）の記事です。
+8日目は[@shogo82148](https://x.com/shogo82148)で「[Anybatross YAPC::Tokyo 2026 予選に参加した（Hole1編）](https://shogo82148.github.io/blog/2026/12/08/anybatross-yapc-tokyo-2026-hole1/)」でした。
+
+---
+
 前回に引き続き、Anybatross YAPC::Tokyo 2026 予選参加記です。
 
 ## Hole 2 問題
