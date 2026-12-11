@@ -2,7 +2,7 @@
 layout: post
 title: "Anybatross YAPC::Tokyo 2026（決勝編）"
 slug: anybatross-yapc-tokyo-2026-final
-date: 2026-12-09 23:44:00 +0900
+date: 2026-12-11 23:44:00 +0900
 comments: true
 categories: [yapc, perl]
 ---
