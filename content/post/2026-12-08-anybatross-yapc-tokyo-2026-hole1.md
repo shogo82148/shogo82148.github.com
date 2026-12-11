@@ -135,7 +135,7 @@ Claude Code先生が書いたコードを解読して、勉強させていただ
 
 ---
 
-明日9日はTBDで、「TBD」です。お楽しみに！
+明日9日は[@shogo82148](https://x.com/shogo82148)で、「[Anybatross YAPC::Tokyo 2026 予選に参加した（Hole2編）](https://shogo82148.github.io/blog/2026/12/09/anybatross-yapc-tokyo-2026-hole2/)」です。お楽しみに！
 
 ## 参考文献
 
