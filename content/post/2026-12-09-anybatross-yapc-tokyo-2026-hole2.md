@@ -150,6 +150,10 @@ ASCIIコードで`0`のひとつ前が`/`というのがポイントです。
 
 次は決勝に進んだ話をしようと思います！
 
+---
+
+明日10日は[@teckl](https://qiita.com/teckl)で「[謎の高負荷を Perl の tie 遅延ハッシュで直した話](https://qiita.com/teckl/items/6caa1ee15640698ddcb8)」です。お楽しみに！
+
 ## 参考文献
 
 - [Anybatross YAPC::Tokyo 2026 予選](https://perlbatross.kayac.com/contest/2026tokyo)

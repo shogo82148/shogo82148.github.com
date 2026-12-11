@@ -7,6 +7,9 @@ comments: true
 categories: [yapc, perl]
 ---
 
+この記事は、[Perl Advent Calendar 2026](https://qiita.com/advent-calendar/2026/perl) 11日目（穴埋め）の記事です。
+10日目は[@teckl](https://qiita.com/teckl)で「[謎の高負荷を Perl の tie 遅延ハッシュで直した話](https://qiita.com/teckl/items/6caa1ee15640698ddcb8)」でした。
+
 ## 背景
 
 Anybatross 2026 の予選を（Claude Code先生が）解いていたところ、なんと！
@@ -172,6 +175,10 @@ Anybatross YAPC::Tokyo 2026 決勝に参加しました。
 
 また、決勝の問題を（Claude Codeが）解いてみて、ゴルフで使うテクニックを紹介しました。
 今回も見たことのない記法だらけで勉強になりました。Claude Codeに勝てる気がしない。
+
+---
+
+明日12日はTBDで「TBD」です。お楽しみに！
 
 ## 参考文献
 
