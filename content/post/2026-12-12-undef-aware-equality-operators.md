@@ -7,6 +7,9 @@ comments: true
 categories: [perl]
 ---
 
+この記事は、[Perl Advent Calendar 2026](https://qiita.com/advent-calendar/2026/perl) 12日目（穴埋め）の記事です。
+11日目は[@shogo82148](https://x.com/shogo82148)で「[Anybatross YAPC::Tokyo 2026（決勝編）](https://shogo82148.github.io/blog/2026/12/11/anybatross-yapc-tokyo-2026-final/)」でした。
+
 ## 背景
 
 Perl 5.45.3 に `===`, `!==`, `equ`, `neu` という4つの演算子が追加されました。
@@ -160,6 +163,10 @@ $x === $y
 ```
 
 まだ実験的機能で将来変更が入る可能性はありますが、楽しみな機能ですね。
+
+---
+
+明日13日は[@papix](https://qiita.com/papix)で「[好きなCPANモジュール発表ドラゴン](https://papix.hatenablog.com/entry/2026/12/13/213540)」です。お楽しみに！
 
 ## 参考
 

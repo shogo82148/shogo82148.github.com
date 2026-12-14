@@ -178,7 +178,7 @@ Anybatross YAPC::Tokyo 2026 決勝に参加しました。
 
 ---
 
-明日12日はTBDで「TBD」です。お楽しみに！
+明日12日は[@shogo82148](https://x.com/shogo82148)で「[Perl 5.45.3で入ったundef-aware equality operatorsで遊んでみた](https://shogo82148.github.io/blog/2026/12/12/undef-aware-equality-operators/)」です。お楽しみに！
 
 ## 参考文献
 
