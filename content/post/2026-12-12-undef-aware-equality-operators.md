@@ -2,7 +2,7 @@
 layout: post
 title: "Perl 5.45.3で入ったundef-aware equality operatorsで遊んでみた"
 slug: undef-aware-equality-operators
-date: 2026-11-26 22:21:00 +0900
+date: 2026-12-12 22:21:00 +0900
 comments: true
 categories: [perl]
 ---
