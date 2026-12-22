@@ -7,6 +7,9 @@ comments: true
 categories: [perl]
 ---
 
+この記事は、[Perl Advent Calendar 2026](https://qiita.com/advent-calendar/2026/perl) 17日目（代打）の記事です。
+16日目は[@hkoba](https://qiita.com/hkoba)で「[デバッガとコード解析を一体化してみた](https://hkoba.hatenablog.com/entry/2026/12/16/123023)」でした。
+
 ## 背景
 
 Perl 5.44.0 から多変数foreachで、エイリアス化された参照が使用できるようになりました。
@@ -154,6 +157,10 @@ refaliasingとdeclared_refsについておさらいをしました。
 
 [多変数foreachは安定版になりました](https://shogo82148.github.io/blog/2024/12/10/perl-iterating-over-multiple-values-is-no-longer-experimental/)が、refaliasingとdeclared_refsはまだ実験的機能の扱いです。
 使用する場合は今後の仕様変更に注意してください。
+
+---
+
+明日18日は[@xtetsuji](https://qiita.com/xtetsuji)で「[Perl の文字列連結が `.` である理由](https://qiita.com/xtetsuji/items/d854a5d3c64b2b17b017)」です。お楽しみに！
 
 ## 参考
 
