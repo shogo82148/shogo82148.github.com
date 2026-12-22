@@ -2,7 +2,7 @@
 layout: post
 title: "Perl 5.44.0の多変数foreachで、エイリアス化された参照が使用できるようになったので遊んでみた"
 slug: multi-variable-foreach-can-now-use-aliased-references
-date: 2026-12-14 23:28:00 +0900
+date: 2026-12-17 23:28:00 +0900
 comments: true
 categories: [perl]
 ---
