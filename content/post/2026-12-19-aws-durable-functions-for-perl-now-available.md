@@ -100,6 +100,7 @@ sub handle { $workflow->(@_) }
 - ハンドラー: `handler.handle`
 - レイヤー: `arn:aws:lambda:ap-northeast-1:445285296882:layer:perl-5-44-runtime-al2023-arm64:4`
 - 永続実行: 有効（関数の作成時にしか設定できないので注意）
+- CPUアーキテクチャー: `arm64`
 
 cpanfile, Makefile等を含む完全な例は以下にあります。
 
