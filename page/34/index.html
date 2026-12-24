@@ -120,6 +120,189 @@ MathJax = {
         
 
 <header>
+  <p class="meta">Oct 4, 2012
+     - 11 minute read 
+    
+
+    
+    
+      - <a class="label" href="https://shogo82148.github.io/categories/6%e3%81%95%e3%81%84%e3%82%ab%e3%83%b3%e3%83%95%e3%82%a1%e3%83%ac%e3%83%b3%e3%82%b9/">6さいカンファレンス </a>
+    
+  </p>
+  <h1 class="entry-title">
+    <a href="https://shogo82148.github.io/blog/2012/10/04/6saiconf-3/">6さいカンファレンス 第3回「アルゴリズムを自力で生み出すプログラムを作ろう！」まとめ</a>
+  </h1>
+</header>
+
+        
+          <p>2012/09/06に<a href="https://twitter.com/kuina_tesso">くいなちゃん</a>さん主催で開催された6さいカンファレンスのまとめ。
+第3回は「アルゴリズムを自力で生み出すプログラムを作ろう！」です。</p>
+<p>勝手にまとめてしまったので、何か問題があれば<a href="https://twitter.com/shogo82148">@shogo82148</a>まで。</p>
+<!-- more -->
+<script>
+function Tree() {
+   this.value = '';
+   this.children = [];
+}
+
+Tree.prototype.dump = function() {
+    var result = this.value;
+    var i;
+    for(i = 0; i < this.children.length; i++)
+        result += ' ' + this.children[i].dump();
+    return result;
+};
+
+Tree.prototype.calc = function(x) {
+    switch(this.value) {
+    case '+': return this.children[0].calc(x) + this.children[1].calc(x);
+    case '-': return this.children[0].calc(x) - this.children[1].calc(x);
+    case '*': return this.children[0].calc(x) * this.children[1].calc(x);
+    case '/': return this.children[0].calc(x) / this.children[1].calc(x);
+    case '^': return Math.pow(this.children[0].calc(x), this.children[1].calc(x));
+    case 'x': return x;
+    }
+    return this.value * 1;
+};
+
+Tree.make = function(len) {
+    var result = new Tree();
+    var numchildren = 0;
+    switch(len >= 5 ? 6 : (Math.random()*7|0)) {
+    case 0: result.value = '+'; numchildren = 2; break;
+    case 1: result.value = '-'; numchildren = 2; break;
+    case 2: result.value = '*'; numchildren = 2; break;
+    case 3: result.value = '/'; numchildren = 2; break;
+    case 4: result.value = '^'; numchildren = 2; break;
+    case 5: result.value = 'x'; numchildren = 0; break;
+    default: result.value = (Math.random()*10|0)+1; numchildren = 0; break;
+    }
+    var i;
+    for(i = 0; i < numchildren; i++)
+        result.children.push(this.make(len + 1));
+    return result;
+};
+
+Tree.prototype.countLeaves = function() {
+    var result = 1;
+    var i;
+    for( i = 0; i < this.children.length; i++)
+        result += this.children[i].countLeaves();
+    return result;
+};
+
+Tree.prototype.copy = function(leaf, other) {
+    leaf.value--;
+    if(leaf.value == -1)
+        return other.copy(leaf, null);
+    var result = new Tree();
+    result.value = this.value;
+    var i;
+    for(i = 0; i < this.children.length; i++)
+        result.children.push(this.children[i].copy(leaf, other));
+    return result;
+};
+
+Tree.prototype.select = function(leaf) {
+    leaf.value--;
+    if(leaf.value == -1)
+        return this;
+    var i, result;
+    for(i = 0; i < this.children.length; i++) {
+        result = this.children[i].select(leaf);
+        if(result != null)
+            return result;
+    }
+    return null;
+};
+
+function GP(genesnum) {
+    this.genes = new Array(genesnum);
+    var i;
+    for(i=0; i<genesnum; i++)
+        this.genes[i] = Tree.make(0);
+    this.values = new Array(genesnum);
+    this.bestgene = null;
+    this.bestvalue = 0.0;
+    this.refreshValues();
+}
+
+GP.prototype.refreshValues = function() {
+    var i, j, v;
+    for(i = 0; i < this.genes.length; i++) {
+        var fx = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+        this.values[i] = 0.0;
+        for(j = 0; j < fx.length; j++) {
+            if(this.genes[i].countLeaves() >= 50) {
+                v = 100000000;
+            } else {
+                v = this.genes[i].calc(j) - fx[j];
+                v *= v;
+            }
+            if(isNaN(v)) v = 100000000;
+            this.values[i] += v;
+        }
+        this.values[i] = 1 / this.values[i];
+        if(this.bestvalue < this.values[i]) {
+            this.bestvalue = this.values[i];
+            this.bestgene = this.genes[i];
+        }
+    }
+    return this.bestgene;
+};
+
+GP.prototype.getGoodGene = function() {
+    var totalvalue = 0;
+    var i;
+    for(i = 0; i < this.genes.length; i++) {
+        totalvalue += this.values[i];
+    }
+    var r = Math.random() * totalvalue;
+    var select = 0;
+    while(r >= this.values[select]) {
+        r -= this.values[select];
+        select++;
+    }
+    return this.genes[select];
+};
+
+GP.prototype.inherit = function() {
+    var newgenes = [];
+    var i, a, b, leafa, leafb;
+    for(i = 0; i < this.genes.length; i++) {
+        a = this.getGoodGene(), b;
+        if(Math.random() < 0.05) {
+            b = Tree.make(0);
+        } else {
+            b = this.getGoodGene();
+        }
+        if(a==b) newgenes.push(a);
+        else {
+            leafa = {value: Math.random()*a.countLeaves()|0};
+            leafb = {value: Math.random()*b.countLeaves()|0};
+            newgenes.push(a.copy(leafa, b.select(leafb)));
+        }
+    }
+    this.genes = newgenes;
+    this.refreshValues();
+    return this.bestvalue;
+};
+</script>
+<h2 id="welcome-to-heaven">WELCOME TO HEAVEN!!</h2>
+<p>くいなちゃん: ところでみなさん、次の( ) に入る数を当ててください</p>
+          
+            <footer>
+              <a href="https://shogo82148.github.io/blog/2012/10/04/6saiconf-3/" rel="full-article">Read On &rarr;</a>
+            </footer>
+          
+        
+      </article>
+      
+      <article>
+        
+        
+
+<header>
   <p class="meta">Oct 3, 2012
      - 3 minute read 
     
@@ -414,39 +597,6 @@ OMakeがインストールできたら、まずは初期化のおまじない。
         
       </article>
       
-      <article>
-        
-        
-
-<header>
-  <p class="meta">Jul 30, 2012
-     - 1 minute read 
-    
-
-    
-    
-      - <a class="label" href="https://shogo82148.github.io/categories/git/">Git </a>
-    
-  </p>
-  <h1 class="entry-title">
-    <a href="https://shogo82148.github.io/blog/2012/07/30/git-proxy/">Gitでプロキシを使う</a>
-  </h1>
-</header>
-
-        
-          <h1 id="背景目的">背景・目的</h1>
-<p>なぜだか研究室のWiFi経由でSSHが通らないので、
-GithubがBitbucketに繋がらない＞＜。
-有線LAN経由なら通るので、ネットワークの問題だと思うのですが、
-よくわからないのでとりあえずHTTPS経由で頑張ることにしました。</p>
-          
-            <footer>
-              <a href="https://shogo82148.github.io/blog/2012/07/30/git-proxy/" rel="full-article">Read On &rarr;</a>
-            </footer>
-          
-        
-      </article>
-      
       
 
 
@@ -606,10 +756,16 @@ GithubがBitbucketに繋がらない＞＜。
           
             
               <li class="post">
-                <a href="/blog/2026/12/19/aws-durable-functions-for-perl-now-available/">PerlでもAWS Durable Functionsが利用可能になりました</a>
+                <a href="/blog/2026/12/21/use-exiftool-from-golang/">Perl製のExifToolをGo言語から使う</a>
               </li>
             
           
+            
+          
+            
+              <li class="post">
+                <a href="/blog/2026/12/19/aws-durable-functions-for-perl-now-available/">PerlでもAWS Durable Functionsが利用可能になりました</a>
+              </li>
             
           
             
@@ -651,12 +807,6 @@ GithubがBitbucketに繋がらない＞＜。
             
               <li class="post">
                 <a href="/blog/2026/11/18/actions-setup-aws-emulator/">AWS EmulatorのセットアップをするGitHub Actionを書いた</a>
-              </li>
-            
-          
-            
-              <li class="post">
-                <a href="/blog/2026/10/09/golang-multi-precision-floats/">Go言語で半精度浮動小数点数や四倍精度浮動小数点数などを扱うモジュールを書いた</a>
               </li>
             
           
